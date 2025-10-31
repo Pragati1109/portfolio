@@ -13,6 +13,7 @@ export function ResponsiveNavbar() {
 
 function Navbar({ className }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
+
   return (
     <motion.div
       className={cn(
@@ -45,17 +46,17 @@ function Navbar({ className }) {
             "0 0 40px rgba(255, 107, 53, 0.3), 0 0 80px rgba(255, 107, 53, 0.1)",
         }}
       >
-        {/* Brand Name on the left */}
+        {/* Brand */}
         <motion.div
-          className="text-white font-bold text-lg md:text-xl"
+          className="text-white font-bold text-lg md:text-xl tracking-tight"
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          SAYAN ADHIKARY
+          PRAGATI NAROTE
         </motion.div>
 
-        {/* Hamburger for mobile */}
+        {/* Mobile hamburger */}
         <button
           className="md:hidden text-white focus:outline-none ml-2"
           onClick={() => setMenuOpen((v) => !v)}
@@ -72,7 +73,7 @@ function Navbar({ className }) {
           </svg>
         </button>
 
-        {/* Navigation Menu */}
+        {/* Nav links */}
         <motion.div
           className={
             menuOpen
@@ -83,7 +84,7 @@ function Navbar({ className }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
         >
-          {["Home", "About", "Education", "Skills", "Projects", "Contact"].map(
+          {["Home", "About", "Experience", "Education", "Skills", "Projects", "Contact"].map(
             (item, index) => (
               <motion.a
                 key={item}
@@ -104,7 +105,7 @@ function Navbar({ className }) {
           )}
         </motion.div>
 
-        {/* Let's Talk button on the right */}
+        {/* CTA desktop */}
         <motion.div
           initial={{ opacity: 0, x: 50, scale: 0.8 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -117,11 +118,12 @@ function Navbar({ className }) {
             href="#contact"
             className="btn-enhanced text-white px-6 py-2 rounded-full font-medium text-sm relative overflow-hidden"
           >
-            Let's Talk
+            Let&apos;s Talk
           </a>
         </motion.div>
       </motion.div>
-      {/* Mobile Let's Talk button */}
+
+      {/* CTA mobile */}
       {menuOpen && (
         <div className="md:hidden w-full flex justify-center pb-4">
           <a
@@ -129,7 +131,7 @@ function Navbar({ className }) {
             className="btn-enhanced text-white px-8 py-3 rounded-full font-medium text-sm relative overflow-hidden"
             onClick={() => setMenuOpen(false)}
           >
-            Let's Talk
+            Let&apos;s Talk
           </a>
         </div>
       )}

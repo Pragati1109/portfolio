@@ -36,7 +36,7 @@ export default function Loading() {
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-red-500 to-pink-600"
           >
-            SAYAN ADHIKARY
+            PRAGATI NAROTE
           </motion.h1>
         </motion.div>
 
@@ -56,7 +56,7 @@ export default function Loading() {
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           className="text-gray-400 text-lg"
         >
-          Loading amazing content...
+          Loading Pragati&apos;s work...
         </motion.p>
 
         {/* Loading Dots */}

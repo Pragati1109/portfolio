@@ -27,17 +27,18 @@ export default function ContactForm() {
     const now = new Date();
     const time = now.toLocaleString();
 
+    // pragati's portfolio mail setup (replace with your real EmailJS keys)
     emailjs
       .sendForm(
-        "service_iyxzbhk",
-        "template_m5o8jdg",
+        "service_pragati_portfolio",
+        "template_portfolio_contact",
         form.current,
-        "h2vl_PxAEuqqadanv",
+        "public_pragati_key",
         { time }
       )
       .then(
         () => {
-          setResult({ success: true, message: "Message sent successfully!" });
+          setResult({ success: true, message: "Message sent to Pragati successfully!" });
           form.current.reset();
         },
         () => {
@@ -52,6 +53,8 @@ export default function ContactForm() {
 
   return (
     <form ref={form} onSubmit={sendEmail} className="space-y-6">
+      {/* identify which portfolio the mail came from */}
+      <input type="hidden" name="portfolio_owner" value="Pragati Narote" />
       <div>
         <label className="block text-white font-medium mb-2">Name</label>
         <input
@@ -79,7 +82,7 @@ export default function ContactForm() {
           type="text"
           required
           className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-orange-500/50 transition-colors"
-          placeholder="Subject"
+          placeholder="Let's work together on your project"
         />
       </div>
       <div>
@@ -89,7 +92,7 @@ export default function ContactForm() {
           rows={5}
           required
           className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-orange-500/50 transition-colors resize-none"
-          placeholder="Tell me about your project..."
+          placeholder="Hi Pragati, I'm interested in collaborating / hiring / discussing..."
         />
       </div>
       <motion.button

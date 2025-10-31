@@ -11,26 +11,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Prefer not to hardcode the site URL. Set NEXT_PUBLIC_SITE_URL in your env.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+
 export const metadata = {
-  title: "Sayan Adhikary",
+  title: "Pragati Narote | Full-Stack & Backend Engineer",
   description:
-    "Full-Stack Developer & Software Engineer - Creating innovative digital solutions with modern web technologies",
+    "Full-Stack & Backend Engineer pursuing MS in Information Systems at Northeastern University. Spring Boot, Java, React/Next.js, Node.js, AWS, Kafka/Avro, PostgreSQL, and cloud-native architectures.",
   keywords:
-    "Sayan Adhikary, Full Stack Developer, Software Engineer, React, Next.js, Node.js, JavaScript, Web Development",
-  authors: [{ name: "Sayan Adhikary" }],
-  creator: "Sayan Adhikary",
+    "Pragati Narote, Full Stack Developer, Backend Engineer, Software Engineer, Java, Spring Boot, React, Next.js, Node.js, JavaScript, TypeScript, AWS, Kafka, Avro, PostgreSQL, MySQL, MongoDB, Python, Data Engineering, Microservices, Cloud, CI/CD",
+  authors: [{ name: "Pragati Narote" }],
+  creator: "Pragati Narote",
   openGraph: {
-    title: "Sayan Adhikary - Full-Stack Developer",
+    title: "Pragati Narote — Full-Stack & Backend Engineer",
     description:
-      "Full-Stack Developer & Software Engineer - Creating innovative digital solutions with modern web technologies",
-    url: "https://sayan-adhikary.com",
-    siteName: "Sayan Adhikary Portfolio",
+      "Building reliable, scalable systems with Java/Spring Boot, React/Next.js, Node.js, AWS, and Kafka/Avro. MSIS @ Northeastern University.",
+    url: SITE_URL,
+    siteName: "Pragati Narote Portfolio",
     images: [
       {
-        url: "/profile-icon.png",
+        url: "/myself.png",
         width: 1200,
         height: 630,
-        alt: "Sayan Adhikary - Full-Stack Developer",
+        alt: "Pragati Narote — Full-Stack & Backend Engineer",
       },
     ],
     locale: "en_US",
@@ -38,15 +41,15 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sayan Adhikary - Full-Stack Developer",
+    title: "Pragati Narote — Full-Stack & Backend Engineer",
     description:
-      "Full-Stack Developer & Software Engineer - Creating innovative digital solutions with modern web technologies",
-    images: ["/profile-icon.png"],
+      "MSIS @ Northeastern | Java/Spring Boot, React/Next.js, Node.js, AWS, Kafka/Avro, PostgreSQL | Building cloud-native apps.",
+    images: ["/myself.png"],
   },
   icons: {
-    icon: "/profile-icon.png",
-    shortcut: "/profile-icon.png",
-    apple: "/profile-icon.png",
+    icon: "/myself.png",
+    shortcut: "/myself.png",
+    apple: "/myself.png",
   },
   manifest: "/manifest.json",
 };
@@ -62,8 +65,8 @@ export default function RootLayout({ children }) {
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
         />
-        <meta name="apple-mobile-web-app-title" content="Sayan Adhikary" />
-        <link rel="canonical" href="https://sayan-adhikary.com" />
+        <meta name="apple-mobile-web-app-title" content="Pragati Narote" />
+        <link rel="canonical" href={SITE_URL} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

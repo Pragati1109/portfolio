@@ -1,21 +1,94 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from "react";
-import { motion, useAnimation, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   IconBrandGithub,
   IconExternalLink,
-  IconCode,
   IconX,
 } from "@tabler/icons-react";
 
-const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
+// tiny util so we don't blow up if user didn't pass this fn
+const defaultGetTechIconAndColor = (tech) => {
+  return {
+    icon: ({ size = 14, className = "" }) => (
+      <span
+        style={{ fontSize: size }}
+        className={className + " inline-block leading-none"}
+      >
+        ●
+      </span>
+    ),
+    color: "text-orange-300",
+  };
+};
+
+// fallback Pragati projects
+const DEFAULT_PROJECTS = [
+  {
+    title: "PhD Admissions Portal – COEP (MERN, role-based)",
+    image: "/projects/phd-portal.png",
+    description:
+      "• Led a 5-member team to build a secure, role-based admissions workflow for faculty, admin, and applicants • Reduced committee effort by ~50% by automating scrutiny, notifications, and multi-step document checks • Deployed to cloud VM (EC2-like) with hardened access",
+    tech: ["React", "Node.js", "Express", "MongoDB", "Role-based Access"],
+    github: "https://github.com/",
+    live: "#",
+  },
+  {
+    title: "DynamoDB → Redshift Sync Pipeline (CCC Intelligent Solutions)",
+    image: "/projects/dynamodb-redshift.png",
+    description:
+      "• Built AWS Lambda (Java/Spring Boot) to consume DynamoDB Streams for real-time CDC • Added Python-based historical backfill for large tables • Designed Redshift schema + batch inserts to cut load time by 40%+",
+    tech: ["Spring Boot", "AWS Lambda", "DynamoDB", "Redshift", "Python"],
+    github: "https://github.com/",
+    live: "#",
+  },
+  {
+    title: "B2B Commercial Cards – Auth Matching Service (Mastercard)",
+    image: "/projects/mastercard-auth.png",
+    description:
+      "• Developed Spring Boot microservice to fetch authorization data and match with posted txns • Used Kafka + Avro-style strict schema to reduce integration errors • Added Splunk monitoring to reduce prod issues",
+    tech: ["Spring Boot", "Kafka", "Avro", "Splunk", "PostgreSQL"],
+    github: "https://github.com/",
+    live: "#",
+  },
+  {
+    title: "Fashion Recommendation System (Skin Tone → Outfit)",
+    image: "/projects/fashion-reco.png",
+    description:
+      "• Detected skin tone from uploaded photo using OpenCV + Python pipeline • Mapped tone → best clothing colors → full outfit suggestions • React UI with smooth cards and multi-step flow",
+    tech: ["React", "Python", "OpenCV", "Tailwind", "ML"],
+    github: "https://github.com/",
+    live: "#",
+  },
+  {
+    title: "Carbon / Coal Emission Calculator Web App",
+    image: "/projects/carbon-calc.png",
+    description:
+      "• Built a sustainability-focused portal with carbon calculator + carbon credits tab • Modular pages for policies, reporting, and explanatory dashboards • Deployed with mobile-first UI",
+    tech: ["React", "Node.js", "MySQL", "Charts", "Tailwind"],
+    github: "https://github.com/",
+    live: "#",
+  },
+  {
+    title: "pH Monitoring & LSTM-based Prediction (FastAPI + React)",
+    image: "/projects/ph-lstm.png",
+    description:
+      "• Real-time pH slider + plot of actual vs. LSTM-predicted trends • Trend classifier shows ‘Descending fast / Stable’ without rule-based thresholds • Backed by FastAPI + MongoDB + model service",
+    tech: ["FastAPI", "React", "LSTM", "MongoDB", "Docker"],
+    github: "https://github.com/",
+    live: "#",
+  },
+];
+
+const ProjectCircularGallery = ({
+  projects = DEFAULT_PROJECTS,
+  getTechIconAndColor = defaultGetTechIconAndColor,
+}) => {
   const containerRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isScrolling, setIsScrolling] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImage, setModalImage] = useState(null);
-  const controls = useAnimation();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -27,7 +100,6 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
 
     const handleStart = (e) => {
       isDown = true;
-      setIsScrolling(true);
       startX = e.type === "mousedown" ? e.pageX : e.touches[0].pageX;
       scrollLeft = container.scrollLeft;
     };
@@ -41,17 +113,20 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
     };
 
     const handleEnd = () => {
+      if (!isDown) return;
       isDown = false;
-      setTimeout(() => setIsScrolling(false), 150);
 
-      // Snap to nearest card
+      // snap
       const cardWidth = container.clientWidth * 0.8;
       const scrollPosition = container.scrollLeft;
       const newIndex = Math.round(scrollPosition / cardWidth);
-      setCurrentIndex(Math.min(Math.max(newIndex, 0), projects.length - 1));
-
+      const clampedIndex = Math.min(
+        Math.max(newIndex, 0),
+        projects.length - 1
+      );
+      setCurrentIndex(clampedIndex);
       container.scrollTo({
-        left: newIndex * cardWidth,
+        left: clampedIndex * cardWidth,
         behavior: "smooth",
       });
     };
@@ -64,7 +139,6 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
         Math.max(currentIndex + delta, 0),
         projects.length - 1
       );
-
       if (newIndex !== currentIndex) {
         setCurrentIndex(newIndex);
         container.scrollTo({
@@ -79,9 +153,9 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
     container.addEventListener("mouseup", handleEnd);
     container.addEventListener("mouseleave", handleEnd);
     container.addEventListener("touchstart", handleStart);
-    container.addEventListener("touchmove", handleMove);
+    container.addEventListener("touchmove", handleMove, { passive: false });
     container.addEventListener("touchend", handleEnd);
-    container.addEventListener("wheel", handleWheel);
+    container.addEventListener("wheel", handleWheel, { passive: false });
 
     return () => {
       container.removeEventListener("mousedown", handleStart);
@@ -107,14 +181,13 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
 
   return (
     <div className="relative w-full h-[600px] overflow-hidden">
-      {/* Circular Gallery Container */}
+      {/* Scrollable gallery */}
       <div
         ref={containerRef}
         className="flex items-center h-full overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing"
         style={{
           scrollbarWidth: "none",
           msOverflowStyle: "none",
-          WebkitScrollbar: { display: "none" },
         }}
       >
         {projects.map((project, index) => {
@@ -145,7 +218,6 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                 ease: "easeOut",
               }}
             >
-              {/* Your existing project card styling */}
               <motion.div
                 className="bg-gray-900/80 backdrop-blur-sm rounded-2xl border border-gray-800/60 group hover:border-orange-500/40 transition-all duration-300 overflow-hidden h-[550px] flex flex-col"
                 whileHover={{
@@ -158,7 +230,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                   perspective: "1000px",
                 }}
               >
-                {/* Project Image */}
+                {/* Image */}
                 <div
                   className="relative h-48 overflow-hidden cursor-pointer"
                   onClick={() => handleImageClick(project.image, project.title)}
@@ -170,14 +242,12 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                  {/* Click to enlarge indicator */}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/20">
                     <div className="bg-white/90 backdrop-blur-sm rounded-full p-2">
                       <IconExternalLink className="w-5 h-5 text-gray-800" />
                     </div>
                   </div>
 
-                  {/* Project Title Overlay */}
                   <div className="absolute bottom-4 left-4 right-4">
                     <h3 className="text-xl font-bold text-white group-hover:text-orange-400 transition-colors leading-tight">
                       {project.title}
@@ -185,12 +255,12 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                   </div>
                 </div>
 
-                {/* Project Content */}
+                {/* Content */}
                 <div className="flex-1 flex flex-col p-6">
-                  {/* Project Description */}
+                  {/* Description */}
                   <div className="mb-4 flex-1">
                     <p className="text-gray-300 leading-relaxed text-sm">
-                      {project.description
+                      {(project.description || "")
                         .split("• ")
                         .filter(Boolean)
                         .map((sentence, i) => (
@@ -202,10 +272,10 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                     </p>
                   </div>
 
-                  {/* Tech Stack */}
+                  {/* Tech */}
                   <div className="mb-6">
                     <div className="flex flex-wrap gap-2">
-                      {project.tech.map((tech, techIndex) => {
+                      {(project.tech || []).map((tech, techIndex) => {
                         const { icon: TechIcon, color } =
                           getTechIconAndColor(tech);
                         return (
@@ -232,36 +302,54 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                     </div>
                   </div>
 
-                  {/* Footer Links - Fixed at bottom */}
+                  {/* Footer */}
                   <div className="mt-auto pt-4 border-t border-gray-800/60">
                     <div className="flex items-center justify-center gap-6">
                       <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-800/60 hover:bg-gray-700/60 rounded-lg border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300 group/link"
-                        title="View Code"
+                        href={project.github || "#"}
+                        target={project.github ? "_blank" : "_self"}
+                        rel={project.github ? "noopener noreferrer" : undefined}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 group/link ${
+                          project.github
+                            ? "bg-gray-800/60 hover:bg-gray-700/60 border border-gray-700/40 hover:border-orange-500/40"
+                            : "bg-gray-800/20 border border-gray-700/10 cursor-not-allowed opacity-60"
+                        }`}
+                        title={
+                          project.github ? "View Code" : "Repo not available"
+                        }
                       >
                         <IconBrandGithub
                           size={16}
-                          className="text-gray-400 group-hover/link:text-orange-400 transition-colors"
+                          className={`${
+                            project.github
+                              ? "text-gray-400 group-hover/link:text-orange-400"
+                              : "text-gray-500"
+                          } transition-colors`}
                         />
-                        <span className="text-gray-300 group-hover/link:text-white text-sm font-medium">
+                        <span className="text-gray-300 text-sm font-medium">
                           GitHub
                         </span>
                       </a>
                       <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-800/60 hover:bg-gray-700/60 rounded-lg border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300 group/link"
-                        title="Live Demo"
+                        href={project.live || "#"}
+                        target={project.live ? "_blank" : "_self"}
+                        rel={project.live ? "noopener noreferrer" : undefined}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 group/link ${
+                          project.live
+                            ? "bg-gray-800/60 hover:bg-gray-700/60 border border-gray-700/40 hover:border-orange-500/40"
+                            : "bg-gray-800/20 border border-gray-700/10 cursor-not-allowed opacity-60"
+                        }`}
+                        title={project.live ? "Live Demo" : "Live not available"}
                       >
                         <IconExternalLink
                           size={16}
-                          className="text-gray-400 group-hover/link:text-orange-400 transition-colors"
+                          className={`${
+                            project.live
+                              ? "text-gray-400 group-hover/link:text-orange-400"
+                              : "text-gray-500"
+                          } transition-colors`}
                         />
-                        <span className="text-gray-300 group-hover/link:text-white text-sm font-medium">
+                        <span className="text-gray-300 text-sm font-medium">
                           Live Demo
                         </span>
                       </a>
@@ -274,7 +362,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
         })}
       </div>
 
-      {/* Navigation Dots */}
+      {/* Dots */}
       <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2">
         {projects.map((_, index) => (
           <button
@@ -296,7 +384,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
         ))}
       </div>
 
-      {/* Side Navigation */}
+      {/* Left / Right */}
       <button
         onClick={() => {
           const newIndex = Math.max(currentIndex - 1, 0);
@@ -307,7 +395,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
             behavior: "smooth",
           });
         }}
-        className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-gray-800/80 hover:bg-gray-700/80 p-3 rounded-full border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300"
+        className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-gray-800/80 hover:bg-gray-700/80 p-3 rounded-full border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300 disabled:opacity-50"
         disabled={currentIndex === 0}
       >
         <svg
@@ -335,7 +423,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
             behavior: "smooth",
           });
         }}
-        className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-gray-800/80 hover:bg-gray-700/80 p-3 rounded-full border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300"
+        className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-gray-800/80 hover:bg-gray-700/80 p-3 rounded-full border border-gray-700/40 hover:border-orange-500/40 transition-all duration-300 disabled:opacity-50"
         disabled={currentIndex === projects.length - 1}
       >
         <svg
@@ -353,7 +441,7 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
         </svg>
       </button>
 
-      {/* Image Modal */}
+      {/* Image modal */}
       <AnimatePresence>
         {showImageModal && modalImage && (
           <motion.div
@@ -371,7 +459,6 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
               className="relative max-w-4xl max-h-[80vh] mx-4"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
               <button
                 onClick={closeModal}
                 className="absolute -top-4 -right-4 z-10 bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition-colors duration-200 shadow-lg"
@@ -379,14 +466,12 @@ const ProjectCircularGallery = ({ projects, getTechIconAndColor }) => {
                 <IconX className="w-5 h-5" />
               </button>
 
-              {/* Modal Image */}
               <img
                 src={modalImage.src}
                 alt={modalImage.title}
                 className="w-full h-full object-contain rounded-lg shadow-2xl"
               />
 
-              {/* Image Title */}
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 rounded-b-lg">
                 <h3 className="text-xl font-bold text-white">
                   {modalImage.title}

@@ -1,15 +1,16 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import SplitText from "./SplitText";
 import { motion } from "framer-motion";
 
 export function HeroSection() {
+  // Pragati's rotating titles
   const titles = [
-    "FULL STACK DEVELOPER",
-    "FRONTEND ENGINEER",
-    "AGENTIC AI ENGINEER",
+    "FULL-STACK & BACKEND ENGINEER",
+    "JAVA / SPRING BOOT DEVELOPER",
+    "CLOUD & DATA (AWS • Kafka • Redshift)",
   ];
+
   const [currentTitleIndex, setCurrentTitleIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -21,17 +22,13 @@ export function HeroSection() {
 
     const timer = setTimeout(() => {
       if (!isDeleting && displayedText === currentTitle) {
-        // Finished typing, start deleting after pause
         setTimeout(() => setIsDeleting(true), pauseTime);
       } else if (isDeleting && displayedText === "") {
-        // Finished deleting, move to next title
         setIsDeleting(false);
         setCurrentTitleIndex((prev) => (prev + 1) % titles.length);
       } else if (isDeleting) {
-        // Continue deleting
         setDisplayedText(currentTitle.substring(0, displayedText.length - 1));
       } else {
-        // Continue typing
         setDisplayedText(currentTitle.substring(0, displayedText.length + 1));
       }
     }, typingSpeed);
@@ -53,7 +50,7 @@ export function HeroSection() {
         backgroundSize: "100% 100%, 100% 100%, 100% 100%, 50px 50px",
       }}
     >
-      {/* Enhanced Visual Effects */}
+      {/* Subtle grid + glow */}
       <div className="absolute inset-0 opacity-30">
         <div
           className="absolute inset-0"
@@ -84,14 +81,14 @@ export function HeroSection() {
         ></div>
       </div>
 
-      {/* Gradient Overlay */}
+      {/* Gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-transparent via-black/20 to-orange-900/10"></div>
 
       <div className="relative z-10 container mx-auto pt-10 p-25 flex items-center min-h-screen">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full">
-          {/* Left Content */}
+          {/* LEFT */}
           <div className="space-y-8">
-            {/* Main Heading */}
+            {/* Name */}
             <div className="space-y-4">
               <motion.h1
                 className="text-5xl text-white lg:text-7xl font-bold leading-tight"
@@ -116,9 +113,9 @@ export function HeroSection() {
                     {char === " " ? "\u00A0" : char}
                   </motion.span>
                 ))}
-                {"Sayan".split("").map((char, index) => (
+                {"Pragati ".split(" ").map((char, index) => (
                   <motion.span
-                    key={index + 10}
+                    key={index + 50}
                     initial={{ opacity: 0, y: 50, scale: 0.8 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{
@@ -166,7 +163,7 @@ export function HeroSection() {
                 />
               </motion.svg>
               <span className="text-lg text-orange-500">
-                {"West Bengal, India".split("").map((char, index) => (
+                {"Boston, MA, USA".split("").map((char, index) => (
                   <motion.span
                     key={index}
                     initial={{ opacity: 0, y: 20 }}
@@ -197,11 +194,17 @@ export function HeroSection() {
                 {displayedText}
                 <span className="animate-pulse ml-1 text-orange-500">|</span>
               </h2>
+              <p className="text-gray-300 max-w-xl">
+                MS in Information Systems @ Northeastern (3.843 GPA). I build
+                Java/Spring Boot microservices, React/Next.js frontends,
+                AWS-based data pipelines, and Kafka/Avro messaging for
+                production-scale apps.
+              </p>
             </motion.div>
 
-            {/* Social Icons and Resume Button */}
+            {/* Social + Resume */}
             <motion.div
-              className="flex items-center space-x-6 pt-8"
+              className="flex items-center space-x-6 pt-8 flex-wrap gap-y-4"
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8, duration: 0.7, ease: "easeOut" }}
@@ -215,11 +218,11 @@ export function HeroSection() {
               >
                 {/* GitHub */}
                 <motion.a
-                  href="https://github.com/sayanadhi03"
+                  href="https://github.com/Pragati1109"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-12 h-12 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center transition-colors"
-                  aria-label="GitHub"
+                  aria-label="GitHub - Pragati"
                   initial={{ scale: 0, rotate: -180 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ delay: 1.1, duration: 0.5, ease: "backOut" }}
@@ -231,17 +234,17 @@ export function HeroSection() {
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    <path d="M12 0C5.373 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.6.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.565 21.796 24 17.3 24 12 24 5.373 18.627 0 12 0z" />
                   </svg>
                 </motion.a>
 
                 {/* LinkedIn */}
                 <motion.a
-                  href="https://www.linkedin.com/in/sayan-adhikary03/"
+                  href="https://www.linkedin.com/in/pragatinarote"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-12 h-12 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center transition-colors"
-                  aria-label="LinkedIn"
+                  aria-label="LinkedIn - Pragati"
                   initial={{ scale: 0, rotate: -180 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ delay: 1.2, duration: 0.5, ease: "backOut" }}
@@ -253,14 +256,14 @@ export function HeroSection() {
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    <path d="M22.23 0H1.77C.79 0 0 .78 0 1.74v20.52C0 23.22.79 24 1.77 24h20.46C23.2 24 24 23.22 24 22.26V1.74C24 .78 23.2 0 22.23 0zM7.12 20.45H3.56V9h3.56v11.45zM5.34 7.43c-1.14 0-2.06-.93-2.06-2.07A2.06 2.06 0 0 1 5.34 3.3c1.14 0 2.06.93 2.06 2.07 0 1.14-.92 2.06-2.06 2.06zm15.11 13.02h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.35-1.85 3.58 0 4.24 2.35 4.24 5.4v6.34z" />
                   </svg>
                 </motion.a>
               </motion.div>
 
               {/* Resume Button */}
               <motion.a
-                href="https://drive.google.com/file/d/1rFUztRWi1Qol9hcYU0YyBQq5jltDIktb/view?usp=drive_link"
+                href="https://drive.google.com/file/d/1EYO1GsaPEpGYC5upygf_uIIuDHCP2hx0/view?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-white bg-gray-800 hover:bg-gray-700 px-8 py-3 rounded-full font-semibold transition-colors flex items-center space-x-2"
@@ -275,12 +278,12 @@ export function HeroSection() {
                   animate={{ scale: [1, 1.2, 1] }}
                   transition={{ repeat: Infinity, duration: 2, delay: 2.0 }}
                 />
-                <span>Resume</span>
+                <span>Download Resume</span>
               </motion.a>
             </motion.div>
           </div>
 
-          {/* Right Content - Profile Image */}
+          {/* RIGHT - Profile */}
           <motion.div
             className="flex justify-center lg:justify-end"
             initial={{ opacity: 0, scale: 0.5, x: 100 }}
@@ -292,7 +295,6 @@ export function HeroSection() {
               whileHover={{ scale: 1.02 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
-              {/* Main container with multiple layers */}
               <div className="relative w-80 h-80 lg:w-96 lg:h-96">
                 {/* Outer glow ring */}
                 <motion.div
@@ -313,7 +315,7 @@ export function HeroSection() {
                   <div className="w-full h-full rounded-full bg-black" />
                 </motion.div>
 
-                {/* Glass morphism border */}
+                {/* Glass border */}
                 <motion.div
                   className="absolute inset-2 rounded-full backdrop-blur-sm border border-white/20"
                   style={{
@@ -327,7 +329,7 @@ export function HeroSection() {
                   transition={{ delay: 0.4, duration: 0.6, ease: "backOut" }}
                 />
 
-                {/* Professional shadow base */}
+                {/* Glow base */}
                 <motion.div
                   className="absolute inset-4 rounded-full bg-gradient-to-br from-orange-500/20 to-red-600/20 blur-xl"
                   initial={{ scale: 0 }}
@@ -335,7 +337,7 @@ export function HeroSection() {
                   transition={{ delay: 0.6, duration: 0.8 }}
                 />
 
-                {/* Main image container */}
+                {/* Image */}
                 <motion.div
                   className="absolute inset-6 rounded-full overflow-hidden"
                   style={{
@@ -363,20 +365,20 @@ export function HeroSection() {
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.7, duration: 0.6, ease: "backOut" }}
                   >
+                    {/* change /myself.png -> your actual image in /public */}
                     <Image
-                      src="/portfolio image.jpg"
-                      alt="Sayan Adhikary Profile Picture"
+                      src="/myself.png"
+                      alt="Pragati Narote"
                       width={400}
                       height={400}
                       className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-500"
                       priority
                     />
-                    {/* Overlay gradient for depth */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-white/5 rounded-full" />
                   </motion.div>
                 </motion.div>
 
-                {/* Floating particles */}
+                {/* floating bits */}
                 <motion.div
                   className="absolute -top-2 -right-2 w-3 h-3 bg-orange-400 rounded-full opacity-80"
                   animate={{
@@ -391,7 +393,6 @@ export function HeroSection() {
                     ease: "easeInOut",
                   }}
                 />
-
                 <motion.div
                   className="absolute -bottom-3 -left-3 w-4 h-4 bg-red-400 rounded-full opacity-70"
                   animate={{
@@ -407,45 +408,7 @@ export function HeroSection() {
                   }}
                 />
 
-                <motion.div
-                  className="absolute top-1/4 -left-4 w-2 h-2 bg-yellow-400 rounded-full opacity-60"
-                  animate={{
-                    y: [0, -10, 0],
-                    x: [0, -5, 0],
-                    opacity: [0.6, 1, 0.6],
-                  }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 3.5,
-                    delay: 3,
-                    ease: "easeInOut",
-                  }}
-                />
-
-                {/* Professional skill indicators */}
-                <motion.div
-                  className="absolute -top-6 left-1/2 transform -translate-x-1/2"
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.8, duration: 0.6 }}
-                >
-                  <div className="flex space-x-1">
-                    {[...Array(3)].map((_, i) => (
-                      <motion.div
-                        key={i}
-                        className="w-2 h-2 bg-orange-400 rounded-full"
-                        animate={{ scale: [1, 1.3, 1] }}
-                        transition={{
-                          repeat: Infinity,
-                          duration: 2,
-                          delay: i * 0.2 + 2,
-                        }}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-
-                {/* Tech stack indicator */}
+                {/* Availability pill */}
                 <motion.div
                   className="absolute -bottom-8 left-1/2 transform -translate-x-1/2"
                   initial={{ opacity: 0, y: 20 }}
@@ -455,12 +418,12 @@ export function HeroSection() {
                   <div className="flex items-center space-x-2 bg-black/40 backdrop-blur-sm rounded-full px-4 py-2 border border-orange-500/30">
                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
                     <span className="text-xs text-orange-300 font-medium">
-                      Available
+                      Open to 2026 New Grad SWE
                     </span>
                   </div>
                 </motion.div>
 
-                {/* Orbiting elements */}
+                {/* Orbiting tiny dots */}
                 <motion.div
                   className="absolute inset-0 pointer-events-none"
                   animate={{ rotate: 360 }}
@@ -484,7 +447,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Wave decoration at bottom */}
+      {/* Wave */}
       <div className="absolute bottom-0 left-0 right-0">
         <svg
           viewBox="0 0 1440 200"

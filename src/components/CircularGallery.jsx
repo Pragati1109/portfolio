@@ -331,19 +331,20 @@ class App {
     });
   }
   createMedias(items, bend = 1, textColor, borderRadius, font) {
+    // replace generic picsum items with Pragati's portfolio work
     const defaultItems = [
-      { image: `https://picsum.photos/seed/1/800/600?grayscale`, text: 'Bridge' },
-      { image: `https://picsum.photos/seed/2/800/600?grayscale`, text: 'Desk Setup' },
-      { image: `https://picsum.photos/seed/3/800/600?grayscale`, text: 'Waterfall' },
-      { image: `https://picsum.photos/seed/4/800/600?grayscale`, text: 'Strawberries' },
-      { image: `https://picsum.photos/seed/5/800/600?grayscale`, text: 'Deep Diving' },
-      { image: `https://picsum.photos/seed/16/800/600?grayscale`, text: 'Train Track' },
-      { image: `https://picsum.photos/seed/17/800/600?grayscale`, text: 'Santorini' },
-      { image: `https://picsum.photos/seed/8/800/600?grayscale`, text: 'Blurry Lights' },
-      { image: `https://picsum.photos/seed/9/800/600?grayscale`, text: 'New York' },
-      { image: `https://picsum.photos/seed/10/800/600?grayscale`, text: 'Good Boy' },
-      { image: `https://picsum.photos/seed/21/800/600?grayscale`, text: 'Coastline' },
-      { image: `https://picsum.photos/seed/12/800/600?grayscale`, text: 'Palm Trees' }
+      { image: `/images/projects/ddb-redshift.png`, text: 'DynamoDB → Redshift Sync' },
+      { image: `/images/projects/phd-portal.png`, text: 'PhD Admissions Portal' },
+      { image: `/images/projects/ph-monitor.png`, text: 'pH Prediction & Monitoring' },
+      { image: `/images/projects/fashion-rec.png`, text: 'Fashion Rec (Skin Tone → Colors)' },
+      { image: `/images/projects/cirquip.png`, text: 'CirQuip Mobile App' },
+      { image: `/images/projects/cloud-infra.png`, text: 'Cloud-Native AWS Infra' },
+      { image: `/images/projects/elderly-care.png`, text: 'Elderly Healthcare System' },
+      { image: `/images/projects/drowsiness.png`, text: 'Driver Drowsiness Detection' },
+      { image: `/images/projects/deliveriq.png`, text: 'DeliverIQ – Urban Logistics' },
+      { image: `/images/projects/stock-predict.png`, text: 'IntraGenie – Stock Predictor' },
+      { image: `/images/projects/image-processing.png`, text: 'Image Processing Suite' },
+      { image: `/images/projects/brain-tumor.png`, text: 'Brain Tumor MRI Detection' }
     ];
     const galleryItems = items && items.length ? items : defaultItems;
     this.mediasImages = galleryItems.concat(galleryItems);

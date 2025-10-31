@@ -18,31 +18,93 @@ import {
   PaginationPrevious,
 } from "./ui/pagination";
 
+// ---- Pragati-style default projects ----
+const DEFAULT_PROJECTS = [
+  {
+    title: "PhD Admissions Portal – COEP (MERN, Role-Based)",
+    image: "/projects/phd-portal.png",
+    description:
+      "• Led a 5-member team to build a secure admissions workflow for faculty, admin, and applicants • Automated scrutiny, notifications, and multi-step doc verification, cutting committee effort by ~50% • Deployed on cloud VM (EC2-like) with hardened access",
+    tech: ["React", "Node.js", "Express", "MongoDB", "RBAC"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "DynamoDB → Redshift Sync Pipeline (CCCIS, 2025 Internship)",
+    image: "/projects/ddb-redshift.png",
+    description:
+      "• Built AWS Lambda (Spring Boot/Java) to consume DynamoDB Streams for real-time CDC • Added Python-based historical backfill for bulk tables • Tuned Redshift inserts + schema to reduce load time by 40%+",
+    tech: ["Spring Boot", "AWS Lambda", "DynamoDB", "Redshift", "Python"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "B2B Commercial Cards – Auth Matching Service (Mastercard)",
+    image: "/projects/mastercard-auth.png",
+    description:
+      "• Developed Spring Boot microservice to retrieve authorization data for commercial cards • Matched auth with posted transactions and emitted events over Kafka/Avro • Production monitoring via Splunk reduced recurring prod issues",
+    tech: ["Spring Boot", "Kafka", "Avro", "Splunk", "PostgreSQL"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "Fashion Recommendation System (Skin Tone → Outfit)",
+    image: "/projects/fashion-reco.png",
+    description:
+      "• Detected skin tone from uploaded images (OpenCV/Python) • Mapped tone → best clothing colors → outfit combinations • React frontend with animated cards + step-by-step flow",
+    tech: ["React", "Python", "OpenCV", "Tailwind"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "pH Monitoring & LSTM-based Prediction Dashboard",
+    image: "/projects/ph-lstm.png",
+    description:
+      "• Real-time pH slider → plot of actual vs. LSTM prediction • Trend classifier (Growing fast / Steady) without rule-based thresholds • FastAPI backend + React UI, MongoDB for history",
+    tech: ["FastAPI", "React", "LSTM", "MongoDB", "Docker"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "Carbon / Coal Emission Calculator Portal",
+    image: "/projects/carbon-calc.png",
+    description:
+      "• Built a sustainability-focused web app with carbon emission calculator + carbon credit tab • Mobile-first UI and modular pages for reporting • Good fit for gov/edu sustainability dashboards",
+    tech: ["React", "Node.js", "MySQL", "Tailwind"],
+    github: "#",
+    live: "#",
+  },
+  {
+    title: "CirQuip – Intra-College Networking App",
+    image: "/projects/cirquip.png",
+    description:
+      "• Engineered mobile app (sign-in, sign-up, product listing, navigation) for 500+ students in 2 weeks • React Native-style navigation + clean auth UX • Designed to boost intra-college sharing",
+    tech: ["React Native", "Auth", "UI/UX"],
+    github: "#",
+    live: "#",
+  },
+];
+
+// ------------------------------------------------------------------
 // Image Modal Component
+// ------------------------------------------------------------------
 const ImageModal = ({ isOpen, onClose, imageSrc, projectTitle }) => {
   useEffect(() => {
     if (isOpen) {
-      // Prevent body scroll when modal is open
       document.body.style.overflow = "hidden";
 
-      // Add escape key listener
       const handleEscape = (e) => {
-        if (e.key === "Escape") {
-          onClose();
-        }
+        if (e.key === "Escape") onClose();
       };
 
       document.addEventListener("keydown", handleEscape);
-
       return () => {
         document.removeEventListener("keydown", handleEscape);
       };
     } else {
-      // Restore body scroll when modal is closed
       document.body.style.overflow = "unset";
     }
 
-    // Cleanup function to restore scroll on unmount
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -59,7 +121,7 @@ const ImageModal = ({ isOpen, onClose, imageSrc, projectTitle }) => {
         exit={{ opacity: 0 }}
         onClick={onClose}
       >
-        {/* Full-screen backdrop */}
+        {/* Backdrop */}
         <div className="absolute inset-0 bg-black/90 backdrop-blur-md cursor-pointer" />
 
         {/* Close Button */}
@@ -76,7 +138,7 @@ const ImageModal = ({ isOpen, onClose, imageSrc, projectTitle }) => {
           <IconX size={28} />
         </motion.button>
 
-        {/* Image Container */}
+        {/* Image */}
         <div className="absolute inset-0 flex items-center justify-center p-12 pointer-events-none">
           <motion.img
             initial={{ scale: 0.3, opacity: 0 }}
@@ -94,7 +156,7 @@ const ImageModal = ({ isOpen, onClose, imageSrc, projectTitle }) => {
           />
         </div>
 
-        {/* Project Title */}
+        {/* Title */}
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
@@ -111,10 +173,13 @@ const ImageModal = ({ isOpen, onClose, imageSrc, projectTitle }) => {
   );
 };
 
+// ------------------------------------------------------------------
+// Single Project Card
+// ------------------------------------------------------------------
 const ProjectCard = ({ project, getTechIconAndColor, onImageClick }) => {
   const TitleComponent = ({ title, avatar }) => (
     <div className="flex items-center space-x-2">
-      <div className="w-6 h-6 rounded-full bg-gradient-to-r from-orange-500 to-red-600 flex items-center justify-center">
+      <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#C67C4E] to-[#8D5A3A] flex items-center justify-center">
         <span className="text-white text-xs font-bold">{title.charAt(0)}</span>
       </div>
       <p className="text-white font-medium">{title}</p>
@@ -122,7 +187,7 @@ const ProjectCard = ({ project, getTechIconAndColor, onImageClick }) => {
   );
 
   return (
-    <div className="w-full max-w-sm mx-auto">
+    <div className="w-full h-full">
       <FollowerPointerCard
         title={
           <TitleComponent
@@ -132,113 +197,86 @@ const ProjectCard = ({ project, getTechIconAndColor, onImageClick }) => {
         }
       >
         <motion.div
-          className="group relative h-full overflow-hidden rounded-xl sm:rounded-2xl border border-gray-700/50 bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-md transition duration-300 hover:shadow-2xl hover:shadow-orange-500/20 hover:border-orange-500/50"
-          whileHover={{ y: -8, rotateX: 5 }}
+          className="group relative h-full overflow-hidden rounded-xl sm:rounded-2xl border border-[#ffffff0d] bg-gradient-to-br from-[#1F1A17]/60 to-[#2A231F]/40 backdrop-blur-md transition duration-300 hover:shadow-2xl hover:shadow-[#C67C4E]/25 hover:border-[#C67C4E]/50 flex flex-col"
+          whileHover={{ y: -4 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
         >
-          {/* Project Image */}
+          {/* top image */}
           <div
-            className="relative aspect-[16/10] w-full overflow-hidden rounded-tl-2xl rounded-tr-2xl bg-gray-800 cursor-pointer"
+            className="relative aspect-[16/10] w-full overflow-hidden bg-[#2A231F] cursor-pointer"
             onClick={() => onImageClick(project.image, project.title)}
           >
             <img
               src={project.image}
               alt={project.title}
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105 group-hover:rounded-2xl"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent group-hover:from-black/40" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
-            {/* Glow effect overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-orange-500/0 via-orange-500/0 to-orange-500/0 group-hover:from-orange-500/10 group-hover:via-orange-500/5 group-hover:to-orange-500/0 transition-all duration-300" />
-
-            {/* Click to Expand Indicator */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 bg-black/40">
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                whileHover={{ scale: 1.1 }}
-                className="flex items-center justify-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 rounded-md text-white shadow-lg border border-orange-400/30"
-              >
-                <IconZoomIn size={12} />
-                <span className="text-xs font-medium">Expand</span>
-              </motion.div>
-            </div>
-
-            {/* Permanent Click Hint (Small Icon) */}
+            {/* expand icon */}
             <div className="absolute top-3 right-3 z-10">
-              <div className="flex items-center justify-center w-8 h-8 bg-black/60 hover:bg-orange-500/80 rounded-full text-white/80 hover:text-white transition-all duration-300 border border-white/20">
+              <div className="flex items-center justify-center w-8 h-8 bg-black/50 hover:bg-[#C67C4E]/80 rounded-full text-white transition-all duration-300 border border-white/10">
                 <IconZoomIn size={16} />
               </div>
             </div>
           </div>
 
-          {/* Project Content */}
-          <div className="p-6">
-            {/* Project Title */}
-            <h2 className="mb-3 text-xl font-bold text-white group-hover:text-orange-400 transition-colors duration-300">
+          {/* body */}
+          <div className="p-6 flex flex-col flex-1">
+            {/* title */}
+            <h2 className="mb-3 text-lg sm:text-xl font-bold text-[#F6F0E9] group-hover:text-[#E4B38C] transition-colors duration-300">
               {project.title}
             </h2>
 
-            {/* Project Description */}
-            <div className="mb-4 text-sm text-gray-300 leading-relaxed">
+            {/* desc */}
+            <div className="mb-4 text-sm text-[#EAD9C8]/80 leading-relaxed flex-1">
               <div className="space-y-2">
                 {project.description
                   .split("•")
                   .filter((item) => item.trim())
-                  .slice(0, 2)
+                  .slice(0, 3) // keep it tighter so all cards match
                   .map((item, i) => (
                     <div key={i} className="flex items-start gap-2">
-                      <div className="w-1 h-1 bg-orange-400 rounded-full mt-2 flex-shrink-0" />
+                      <div className="w-1 h-1 bg-[#C67C4E] rounded-full mt-2 flex-shrink-0" />
                       <span className="line-clamp-2">{item.trim()}</span>
                     </div>
                   ))}
               </div>
             </div>
 
-            {/* Tech Stack */}
-            <div className="mb-6">
-              <div className="flex flex-wrap gap-2">
-                {project.tech.map((tech, techIndex) => {
-                  const { icon: Icon, color } = getTechIconAndColor(tech);
-                  return (
-                    <motion.div
-                      key={techIndex}
-                      className="flex items-center gap-1 px-2 py-1 bg-gray-700/50 rounded-full border border-gray-600/30 hover:bg-gray-600/50 hover:border-orange-500/40 transition-all duration-300"
-                      whileHover={{ scale: 1.05 }}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: techIndex * 0.05 }}
-                    >
+            {/* tech */}
+            <div className="mb-5 flex flex-wrap gap-2">
+              {project.tech.map((tech, techIndex) => {
+                const { icon: Icon, color } = getTechIconAndColor(tech);
+                return (
+                  <motion.div
+                    key={techIndex}
+                    className="flex items-center gap-1 px-2 py-1 bg-[#2C2521]/60 rounded-full border border-[#E4B38C]/5"
+                    whileHover={{ scale: 1.03 }}
+                  >
+                    {Icon ? (
                       <Icon size={14} className={color} />
-                      <span className="text-gray-300 text-xs font-medium">
-                        {tech}
-                      </span>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                    ) : null}
+                    <span className="text-[#F6F0E9] text-xs font-medium">
+                      {tech}
+                    </span>
+                  </motion.div>
+                );
+              })}
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-2">
+            {/* actions - pinned to bottom */}
+            <div className="mt-auto flex gap-2">
               <a
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 flex items-center gap-1 rounded-xl bg-gray-700/50 hover:bg-gray-600/50 px-4 py-2 text-xs font-medium text-gray-300 hover:text-white transition-all duration-300 border border-gray-600/30 hover:border-orange-500/50"
+                className="flex items-center gap-1 rounded-xl bg-[#2C2521]/70 hover:bg-[#C67C4E] px-4 py-2 text-xs font-medium text-[#F6F0E9] transition-all duration-300 border border-[#C67C4E]/20"
               >
                 <IconBrandGithub size={14} />
-                Code
+                Code/Live
               </a>
-              <a
-                href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative z-10 flex items-center gap-1 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 px-4 py-2 text-xs font-bold text-white transition-all duration-300"
-              >
-                <IconExternalLink size={14} />
-                Live Demo
-              </a>
+              {/* no live demo button */}
             </div>
           </div>
         </motion.div>
@@ -247,14 +285,27 @@ const ProjectCard = ({ project, getTechIconAndColor, onImageClick }) => {
   );
 };
 
-export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
+
+// ------------------------------------------------------------------
+// Main component
+// ------------------------------------------------------------------
+export function ProjectFollowingPointer({
+  projects = DEFAULT_PROJECTS,
+  getTechIconAndColor = (tech) => ({
+    icon: ({ size = 14, className = "" }) => (
+      <span style={{ fontSize: size }} className={className}>
+        ●
+      </span>
+    ),
+    color: "text-orange-300",
+  }),
+}) {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedTitle, setSelectedTitle] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const projectsPerPage = 3; // Show 3 projects per page
+  const projectsPerPage = 3;
 
-  // Calculate pagination
   const totalPages = Math.ceil(projects.length / projectsPerPage);
   const startIndex = (currentPage - 1) * projectsPerPage;
   const endIndex = startIndex + projectsPerPage;
@@ -262,7 +313,6 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
-    // Smooth scroll to top of projects section
     const projectsSection = document.getElementById("projects-section");
     if (projectsSection) {
       projectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -290,7 +340,7 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
       transition={{ duration: 0.8, ease: "easeOut" }}
       viewport={{ once: true, margin: "-100px" }}
     >
-      {/* Pagination Stats */}
+      {/* Stats */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -304,9 +354,9 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
         </p>
       </motion.div>
 
-      {/* Grid Layout */}
+      {/* Grid */}
       <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto min-h-[400px] sm:min-h-[600px] px-4 sm:px-0"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto min-h-[400px] sm:min-h-[520px] px-4 sm:px-0"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         transition={{ duration: 0.4, delay: 0.4 }}
@@ -343,7 +393,7 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
         ))}
       </motion.div>
 
-      {/* Pagination Controls */}
+      {/* Pagination */}
       {totalPages > 1 && (
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -358,14 +408,11 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
                   onClick={() =>
                     currentPage > 1 && handlePageChange(currentPage - 1)
                   }
-                  className={`
-                    cursor-pointer transition-all duration-300
-                    ${
-                      currentPage === 1
-                        ? "opacity-50 cursor-not-allowed text-gray-500"
-                        : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300"
-                    }
-                  `}
+                  className={`cursor-pointer transition-all duration-300 ${
+                    currentPage === 1
+                      ? "opacity-50 cursor-not-allowed text-gray-500"
+                      : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300"
+                  }`}
                 />
               </PaginationItem>
 
@@ -376,14 +423,11 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
                     <PaginationLink
                       onClick={() => handlePageChange(pageNumber)}
                       isActive={currentPage === pageNumber}
-                      className={`
-                        cursor-pointer transition-all duration-300
-                        ${
-                          currentPage === pageNumber
-                            ? "bg-gradient-to-r from-orange-500 to-red-600 text-white border-orange-500 shadow-lg shadow-orange-500/25"
-                            : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300 border-gray-600"
-                        }
-                      `}
+                      className={`cursor-pointer transition-all duration-300 ${
+                        currentPage === pageNumber
+                          ? "bg-gradient-to-r from-orange-500 to-red-600 text-white border-orange-500 shadow-lg shadow-orange-500/25"
+                          : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300 border-gray-600"
+                      }`}
                     >
                       {pageNumber}
                     </PaginationLink>
@@ -397,14 +441,11 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
                     currentPage < totalPages &&
                     handlePageChange(currentPage + 1)
                   }
-                  className={`
-                    cursor-pointer transition-all duration-300
-                    ${
-                      currentPage === totalPages
-                        ? "opacity-50 cursor-not-allowed text-gray-500"
-                        : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300"
-                    }
-                  `}
+                  className={`cursor-pointer transition-all duration-300 ${
+                    currentPage === totalPages
+                      ? "opacity-50 cursor-not-allowed text-gray-500"
+                      : "hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 text-gray-300"
+                  }`}
                 />
               </PaginationItem>
             </PaginationContent>
@@ -412,7 +453,7 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
         </motion.div>
       )}
 
-      {/* Additional Info */}
+      {/* Footer text */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -429,7 +470,7 @@ export function ProjectFollowingPointer({ projects, getTechIconAndColor }) {
         </div>
       </motion.div>
 
-      {/* Global Image Modal - Renders outside of any card containers */}
+      {/* Modal */}
       <ImageModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

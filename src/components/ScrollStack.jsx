@@ -1,31 +1,35 @@
-import { useLayoutEffect, useRef, useCallback } from 'react';
-import Lenis from 'lenis';
+"use client";
 
-export const ScrollStackItem = ({ children, itemClassName = '' }) => (
+import { useLayoutEffect, useRef, useCallback } from "react";
+import Lenis from "lenis";
+
+// single card
+export const ScrollStackItem = ({ children, itemClassName = "" }) => (
   <div
-    className={`scroll-stack-card relative w-full h-80 my-8 p-12 rounded-[40px] shadow-[0_0_30px_rgba(0,0,0,0.1)] box-border origin-top will-change-transform ${itemClassName}`.trim()}
+    className={`scroll-stack-card relative w-full h-80 my-8 p-12 rounded-[40px] shadow-[0_0_30px_rgba(0,0,0,0.1)] box-border origin-top will-change-transform bg-gradient-to-br from-[#0f0f0f] to-[#1a1a1a] border border-orange-500/10 ${itemClassName}`.trim()}
     style={{
-      backfaceVisibility: 'hidden',
-      transformStyle: 'preserve-3d'
-    }}>
+      backfaceVisibility: "hidden",
+      transformStyle: "preserve-3d",
+    }}
+  >
     {children}
   </div>
 );
 
 const ScrollStack = ({
   children,
-  className = '',
+  className = "",
   itemDistance = 100,
   itemScale = 0.03,
   itemStackDistance = 30,
-  stackPosition = '20%',
-  scaleEndPosition = '10%',
+  stackPosition = "20%",
+  scaleEndPosition = "10%",
   baseScale = 0.85,
-  scaleDuration = 0.5,
+  scaleDuration = 0.5, // kept for API compatibility
   rotationAmount = 0,
   blurAmount = 0,
   useWindowScroll = false,
-  onStackComplete
+  onStackComplete,
 }) => {
   const scrollerRef = useRef(null);
   const stackCompletedRef = useRef(false);
@@ -35,6 +39,8 @@ const ScrollStack = ({
   const lastTransformsRef = useRef(new Map());
   const isUpdatingRef = useRef(false);
 
+  const isBrowser = typeof window !== "undefined";
+
   const calculateProgress = useCallback((scrollTop, start, end) => {
     if (scrollTop < start) return 0;
     if (scrollTop > end) return 1;
@@ -42,50 +48,64 @@ const ScrollStack = ({
   }, []);
 
   const parsePercentage = useCallback((value, containerHeight) => {
-    if (typeof value === 'string' && value.includes('%')) {
+    if (typeof value === "string" && value.includes("%")) {
       return (parseFloat(value) / 100) * containerHeight;
     }
     return parseFloat(value);
   }, []);
 
   const getScrollData = useCallback(() => {
+    if (!isBrowser) {
+      return {
+        scrollTop: 0,
+        containerHeight: 0,
+        scrollContainer: null,
+      };
+    }
+
     if (useWindowScroll) {
       return {
         scrollTop: window.scrollY,
         containerHeight: window.innerHeight,
-        scrollContainer: document.documentElement
+        scrollContainer: document.documentElement,
       };
     } else {
       const scroller = scrollerRef.current;
       return {
-        scrollTop: scroller.scrollTop,
-        containerHeight: scroller.clientHeight,
-        scrollContainer: scroller
+        scrollTop: scroller?.scrollTop ?? 0,
+        containerHeight: scroller?.clientHeight ?? 0,
+        scrollContainer: scroller,
       };
     }
-  }, [useWindowScroll]);
+  }, [useWindowScroll, isBrowser]);
 
-  const getElementOffset = useCallback(element => {
-    if (useWindowScroll) {
-      const rect = element.getBoundingClientRect();
-      return rect.top + window.scrollY;
-    } else {
-      return element.offsetTop;
-    }
-  }, [useWindowScroll]);
+  const getElementOffset = useCallback(
+    (element) => {
+      if (!element) return 0;
+      if (!isBrowser) return 0;
+
+      if (useWindowScroll) {
+        const rect = element.getBoundingClientRect();
+        return rect.top + window.scrollY;
+      } else {
+        return element.offsetTop;
+      }
+    },
+    [useWindowScroll, isBrowser]
+  );
 
   const updateCardTransforms = useCallback(() => {
-    if (!cardsRef.current.length || isUpdatingRef.current) return;
+    if (!cardsRef.current.length || isUpdatingRef.current || !isBrowser) return;
 
     isUpdatingRef.current = true;
 
-    const { scrollTop, containerHeight, scrollContainer } = getScrollData();
+    const { scrollTop, containerHeight } = getScrollData();
     const stackPositionPx = parsePercentage(stackPosition, containerHeight);
     const scaleEndPositionPx = parsePercentage(scaleEndPosition, containerHeight);
 
     const endElement = useWindowScroll
-      ? document.querySelector('.scroll-stack-end')
-      : scrollerRef.current?.querySelector('.scroll-stack-end');
+      ? document.querySelector(".scroll-stack-end")
+      : scrollerRef.current?.querySelector(".scroll-stack-end");
 
     const endElementTop = endElement ? getElementOffset(endElement) : 0;
 
@@ -103,6 +123,7 @@ const ScrollStack = ({
       const scale = 1 - scaleProgress * (1 - targetScale);
       const rotation = rotationAmount ? i * rotationAmount * scaleProgress : 0;
 
+      // blur based on depth
       let blur = 0;
       if (blurAmount) {
         let topCardIndex = 0;
@@ -133,7 +154,7 @@ const ScrollStack = ({
         translateY: Math.round(translateY * 100) / 100,
         scale: Math.round(scale * 1000) / 1000,
         rotation: Math.round(rotation * 100) / 100,
-        blur: Math.round(blur * 100) / 100
+        blur: Math.round(blur * 100) / 100,
       };
 
       const lastTransform = lastTransformsRef.current.get(i);
@@ -146,7 +167,7 @@ const ScrollStack = ({
 
       if (hasChanged) {
         const transform = `translate3d(0, ${newTransform.translateY}px, 0) scale(${newTransform.scale}) rotate(${newTransform.rotation}deg)`;
-        const filter = newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : '';
+        const filter = newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : "";
 
         card.style.transform = transform;
         card.style.filter = filter;
@@ -154,6 +175,7 @@ const ScrollStack = ({
         lastTransformsRef.current.set(i, newTransform);
       }
 
+      // fire completion
       if (i === cardsRef.current.length - 1) {
         const isInView = scrollTop >= pinStart && scrollTop <= pinEnd;
         if (isInView && !stackCompletedRef.current) {
@@ -179,7 +201,8 @@ const ScrollStack = ({
     calculateProgress,
     parsePercentage,
     getScrollData,
-    getElementOffset
+    getElementOffset,
+    isBrowser,
   ]);
 
   const handleScroll = useCallback(() => {
@@ -187,22 +210,24 @@ const ScrollStack = ({
   }, [updateCardTransforms]);
 
   const setupLenis = useCallback(() => {
+    if (!isBrowser) return;
+
     if (useWindowScroll) {
       const lenis = new Lenis({
         duration: 1.2,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         touchMultiplier: 2,
         infinite: false,
         wheelMultiplier: 1,
         lerp: 0.1,
         syncTouch: true,
-        syncTouchLerp: 0.075
+        syncTouchLerp: 0.075,
       });
 
-      lenis.on('scroll', handleScroll);
+      lenis.on("scroll", handleScroll);
 
-      const raf = time => {
+      const raf = (time) => {
         lenis.raf(time);
         animationFrameRef.current = requestAnimationFrame(raf);
       };
@@ -216,21 +241,21 @@ const ScrollStack = ({
 
       const lenis = new Lenis({
         wrapper: scroller,
-        content: scroller.querySelector('.scroll-stack-inner'),
+        content: scroller.querySelector(".scroll-stack-inner"),
         duration: 1.2,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         touchMultiplier: 2,
         infinite: false,
         wheelMultiplier: 1,
         lerp: 0.1,
         syncTouch: true,
-        syncTouchLerp: 0.075
+        syncTouchLerp: 0.075,
       });
 
-      lenis.on('scroll', handleScroll);
+      lenis.on("scroll", handleScroll);
 
-      const raf = time => {
+      const raf = (time) => {
         lenis.raf(time);
         animationFrameRef.current = requestAnimationFrame(raf);
       };
@@ -239,15 +264,18 @@ const ScrollStack = ({
       lenisRef.current = lenis;
       return lenis;
     }
-  }, [handleScroll, useWindowScroll]);
+  }, [handleScroll, useWindowScroll, isBrowser]);
 
   useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
+    if (!isBrowser) return;
+    const scroller = scrollerRef.current ?? document.body;
 
-    const cards = Array.from(useWindowScroll
-      ? document.querySelectorAll('.scroll-stack-card')
-      : scroller.querySelectorAll('.scroll-stack-card'));
+    // get card nodes
+    const cards = Array.from(
+      useWindowScroll
+        ? document.querySelectorAll(".scroll-stack-card")
+        : scroller.querySelectorAll(".scroll-stack-card")
+    );
 
     cardsRef.current = cards;
     const transformsCache = lastTransformsRef.current;
@@ -256,17 +284,16 @@ const ScrollStack = ({
       if (i < cards.length - 1) {
         card.style.marginBottom = `${itemDistance}px`;
       }
-      card.style.willChange = 'transform, filter';
-      card.style.transformOrigin = 'top center';
-      card.style.backfaceVisibility = 'hidden';
-      card.style.transform = 'translateZ(0)';
-      card.style.webkitTransform = 'translateZ(0)';
-      card.style.perspective = '1000px';
-      card.style.webkitPerspective = '1000px';
+      card.style.willChange = "transform, filter";
+      card.style.transformOrigin = "top center";
+      card.style.backfaceVisibility = "hidden";
+      card.style.transform = "translateZ(0)";
+      card.style.webkitTransform = "translateZ(0)";
+      card.style.perspective = "1000px";
+      card.style.webkitPerspective = "1000px";
     });
 
     setupLenis();
-
     updateCardTransforms();
 
     return () => {
@@ -294,26 +321,25 @@ const ScrollStack = ({
     useWindowScroll,
     onStackComplete,
     setupLenis,
-    updateCardTransforms
+    updateCardTransforms,
+    isBrowser,
   ]);
 
-  // Container styles based on scroll mode
+  // container styles
   const containerStyles = useWindowScroll
     ? {
-        // Global scroll mode - no overflow constraints
-        overscrollBehavior: 'contain',
-        WebkitOverflowScrolling: 'touch',
-        WebkitTransform: 'translateZ(0)',
-        transform: 'translateZ(0)'
+        overscrollBehavior: "contain",
+        WebkitOverflowScrolling: "touch",
+        WebkitTransform: "translateZ(0)",
+        transform: "translateZ(0)",
       }
     : {
-        // Container scroll mode - original behavior
-        overscrollBehavior: 'contain',
-        WebkitOverflowScrolling: 'touch',
-        scrollBehavior: 'smooth',
-        WebkitTransform: 'translateZ(0)',
-        transform: 'translateZ(0)',
-        willChange: 'scroll-position'
+        overscrollBehavior: "contain",
+        WebkitOverflowScrolling: "touch",
+        scrollBehavior: "smooth",
+        WebkitTransform: "translateZ(0)",
+        transform: "translateZ(0)",
+        willChange: "scroll-position",
       };
 
   const containerClassName = useWindowScroll
@@ -322,9 +348,9 @@ const ScrollStack = ({
 
   return (
     <div className={containerClassName} ref={scrollerRef} style={containerStyles}>
-      <div className="scroll-stack-inner pt-[20vh] px-20 pb-[50rem] min-h-screen">
+      <div className="scroll-stack-inner pt-[20vh] px-4 md:px-20 pb-[50rem] min-h-screen">
         {children}
-        {/* Spacer so the last pin can release cleanly */}
+        {/* release spacer */}
         <div className="scroll-stack-end w-full h-px" />
       </div>
     </div>
@@ -332,3 +358,62 @@ const ScrollStack = ({
 };
 
 export default ScrollStack;
+
+/* ------------------------------------------------------------------ */
+/* Pragati-flavoured example usage                                    */
+/* ------------------------------------------------------------------ */
+export const PragatiScrollStackDemo = () => {
+  return (
+    <ScrollStack
+      useWindowScroll
+      itemDistance={90}
+      itemStackDistance={35}
+      baseScale={0.85}
+      itemScale={0.03}
+      rotationAmount={0}
+      blurAmount={1}
+      stackPosition="22%"
+      scaleEndPosition="10%"
+      onStackComplete={() => {
+        // console.log("stack finished");
+      }}
+    >
+      <ScrollStackItem>
+        <h2 className="text-2xl font-bold text-white mb-3">
+          Hey, I’m Pragati 👋
+        </h2>
+        <p className="text-gray-300">
+          MS in Information Systems @ Northeastern (Boston), GPA 3.843.
+          Building backend / data-heavy apps with Spring Boot, Node.js, AWS,
+          and React. I like designing systems that actually reach prod 😎
+        </p>
+      </ScrollStackItem>
+
+      <ScrollStackItem>
+        <h2 className="text-2xl font-bold text-white mb-3">Industry</h2>
+        <ul className="text-gray-200 space-y-2 list-disc list-inside">
+          <li>CCC Intelligent Solutions – DynamoDB → Redshift sync on AWS</li>
+          <li>Mastercard – B2B Commercial Cards, Spring Boot + Kafka + Avro</li>
+          <li>Nuclei – Gatsby + Contentful, mobile-first pages</li>
+        </ul>
+      </ScrollStackItem>
+
+      <ScrollStackItem>
+        <h2 className="text-2xl font-bold text-white mb-3">Flagship Projects</h2>
+        <p className="text-gray-200">
+          PhD Admissions Portal (MERN, role-based), pH Prediction LSTM Dashboard,
+          Fashion Recommender (skin tone → outfits), Carbon Emission Calculator.
+        </p>
+      </ScrollStackItem>
+
+      <ScrollStackItem>
+        <h2 className="text-2xl font-bold text-white mb-3">What I’m Targeting</h2>
+        <p className="text-gray-200">
+          New grad SWE / backend / data engineer roles for 2026, with strong
+          exposure to Spring Boot, AWS, ETL, and production monitoring (CloudWatch,
+          Splunk).
+        </p>
+      </ScrollStackItem>
+    </ScrollStack>
+  );
+};
